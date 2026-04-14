@@ -1,4 +1,7 @@
 ---
+# ==========================================
+# BAGIAN 1: KONFIGURASI DATABASE SERVER
+# ==========================================
 - name: Konfigurasi Database Server
   hosts: database
   become: true
@@ -29,3 +32,38 @@
         name: mysql
         state: started
         enabled: true
+
+# ==========================================
+# BAGIAN 2: KONFIGURASI BACKEND SERVER
+# ==========================================
+- name: Konfigurasi Backend Server
+  hosts: backend
+  become: true
+  
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Install Python3 & Nginx (Persiapan Web Server)
+      ansible.builtin.apt:
+        name: 
+          - python3
+          - python3-pip
+          - nginx
+        state: present
+
+    - name: Memastikan Nginx berjalan
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Tes koneksi jaringan dari Backend ke Database (Ping)
+      ansible.builtin.command: ping -c 3 192.168.56.11
+      register: hasil_ping
+
+    - name: Tampilkan status koneksi
+      ansible.builtin.debug:
+        msg: "MANTAP! Mesin Backend sukses terhubung ke Database 192.168.56.11"
+      when: hasil_ping.rc == 0
