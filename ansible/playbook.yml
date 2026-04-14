@@ -1,0 +1,31 @@
+---
+- name: Konfigurasi Database Server
+  hosts: database
+  become: true
+  vars:
+    ansible_user: vagrant
+    db_name: kasrw
+    db_user: kasrw
+    db_password: "password123"
+    db_host: "192.168.56.10"
+
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Install MySQL Server
+      ansible.builtin.apt:
+        name: mysql-server
+        state: present
+
+    - name: Install python3-pymysql
+      ansible.builtin.apt:
+        name: python3-pymysql
+        state: present
+
+    - name: Memastikan MySQL berjalan
+      ansible.builtin.service:
+        name: mysql
+        state: started
+        enabled: true
