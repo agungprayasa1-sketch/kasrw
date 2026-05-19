@@ -1,4 +1,4 @@
-from fastAPI import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
@@ -8,7 +8,7 @@ import mysql.connector
 import os
 from dotenv import load_dotenv
 
-#load environment variables from .env file
+# load environment variables from .env file
 load_dotenv()
 
 app = FastAPI(title="Kas RW Backend API")
@@ -22,23 +22,23 @@ app.add_middleware(
 def get_db_connection():
     return mysql.connector.connect(
         host=os.getenv("DB_HOST"),
-        host=os.getenv("DB_PORT"),
+        port=int(os.getenv("DB_PORT", 3306)),
         database=os.getenv("DB_NAME"),
         user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWROD")
+        password=os.getenv("DB_PASSWORD")
     )
 
 class TransactionBase(BaseModel):
-    tanggal : date
-    keterangan : str
-    jenis : str
-    jumlah : float
+    tanggal: date
+    keterangan: str
+    jenis: str
+    jumlah: float
 
 class updateTransaksi(BaseModel):
-    tanggal : Optional[date] = None
-    keterangan : Optional[str] = None
-    jenis : Optional[str] = None
-    jumlah : Optional[float] = None
+    tanggal: Optional[date] = None
+    keterangan: Optional[str] = None
+    jenis: Optional[str] = None
+    jumlah: Optional[float] = None
 
 @app.get("/")
 def root():
